@@ -47,7 +47,7 @@ button.fin{background:var(--ok)}#bar{border-radius:14px;font-weight:600;box-shad
 .pill{display:inline-block;padding:2px 10px;border-radius:20px;font-size:13px;font-weight:600;background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}.pill.r{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}.pill.y{background:color-mix(in srgb,#e0a000 20%,transparent);color:#b57a00}
 @media(max-width:820px){.shell{grid-template-columns:1fr}.side{height:auto;position:sticky;top:env(safe-area-inset-top,0px);z-index:9;flex-direction:row;align-items:center;padding:8px 10px;gap:8px}.brand b,.me,.nv span{display:none}.side nav{flex-direction:row;justify-content:space-around}.main{padding:14px}.cols{grid-template-columns:1fr}.sr{max-width:none;width:100%}}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(24px + env(safe-area-inset-bottom,0px));background:#1d1b2e;color:#fff;padding:12px 18px;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.3);z-index:40;max-width:90vw}
-.ans{margin:8px 0}
+.ans{margin:8px 0}.ans .mu{white-space:pre-wrap}.ans .code{margin:6px 0;font-size:.8em}
 #app:has(.tst){max-width:min(1500px,96vw)}#app:has(.shell){max-width:min(1600px,100%)}
 .tst{display:grid;grid-template-columns:minmax(0,1fr) clamp(220px,18vw,320px);gap:20px;align-items:start;font-size:clamp(16px,.6vw + 9px,22px)}
 .sc{position:sticky;top:env(safe-area-inset-top,0px)}.pan{margin:0}
@@ -232,7 +232,7 @@ function teacher(){
       const bk=[["90–100%",90,101],["70–89%",70,90],["50–69%",50,70],["0–49%",0,50]].map(([l,lo,hi])=>[l,done.filter(x=>x.pct>=lo&&x.pct<hi).length]),bm=Math.max(1,...bk.map(x=>x[1]));
       const qa=t.questions.map((q,i)=>{const cc=done.filter(x=>x.a[i]===key[i]).length;return{q,i,cc,p:done.length?Math.round(cc/done.length*100):0}});
       const rowsEl=info.flatMap(x=>{const r=x.r;
-        const det=h("tr",{style:"display:none"},h("td",{colspan:9},h("b",{},"Відповіді учня:"),...t.questions.map((q,i)=>{const a=x.a[i],ok=a===key[i];return h("div",{class:"ans"},h("span",{class:"pill "+(a===undefined?"y":ok?"g":"r")},a===undefined?"—":ok?"✓":"✗"),h("span",{}," "+(i+1)+". "+q.q),h("div",{class:"mu"},"Відповів: "+(a===undefined?"без відповіді":q.opts[a])+(ok?"":" · Правильно: "+q.opts[key[i]])))}),h("b",{style:"display:block;margin-top:12px"},"Порушення:"),x.v.length?h("ul",{},...x.v.map(z=>h("li",{},mm(z.t)+" — "+z.type+" ",h("button",{class:"g",style:"padding:2px 10px;font-size:12px;min-height:0",onclick:async e=>{e.stopPropagation();const arr=(x.r.violations||[]).map(q=>({...q})),j=arr.findIndex(q=>q.t===z.t&&q.type===z.type&&!q.w);if(j<0)return;arr[j].w=true;try{await db.collection("results").doc(x.r.id).update({violations:arr});toast("Порушення знято")}catch(err){toast("Помилка: "+err.message)}}},"Зняти")))):h("span",{class:"ok"},"Порушень немає"),x.l.length?h("div",{class:"mu",style:"margin-top:8px"},"Дрібні події (не рахуються як порушення): "+x.l.map(z=>mm(z.t)+" "+(z.w?"[знято вчителем] ":"")+z.type).join("; ")):"",
+        const det=h("tr",{style:"display:none"},h("td",{colspan:9},h("b",{},"Відповіді учня:"),...t.questions.map((q,i)=>{const a=x.a[i],ok=a===key[i];return h("div",{class:"ans"},h("span",{class:"pill "+(a===undefined?"y":ok?"g":"r")},a===undefined?"—":ok?"✓":"✗"),h("span",{}," "+(i+1)+". "),...rich(q.q),h("div",{class:"mu"},"Відповів: "+(a===undefined?"без відповіді":q.opts[a])+(ok?"":" · Правильно: "+q.opts[key[i]])))}),h("b",{style:"display:block;margin-top:12px"},"Порушення:"),x.v.length?h("ul",{},...x.v.map(z=>h("li",{},mm(z.t)+" — "+z.type+" ",h("button",{class:"g",style:"padding:2px 10px;font-size:12px;min-height:0",onclick:async e=>{e.stopPropagation();const arr=(x.r.violations||[]).map(q=>({...q})),j=arr.findIndex(q=>q.t===z.t&&q.type===z.type&&!q.w);if(j<0)return;arr[j].w=true;try{await db.collection("results").doc(x.r.id).update({violations:arr});toast("Порушення знято")}catch(err){toast("Помилка: "+err.message)}}},"Зняти")))):h("span",{class:"ok"},"Порушень немає"),x.l.length?h("div",{class:"mu",style:"margin-top:8px"},"Дрібні події (не рахуються як порушення): "+x.l.map(z=>mm(z.t)+" "+(z.w?"[знято вчителем] ":"")+z.type).join("; ")):"",
           h("div",{class:"row",style:"margin-top:14px"},h("input",{placeholder:"Коментар учителя",value:r.note||"",id:"n"+r.id,onclick:e=>e.stopPropagation()}),
             h("button",{class:"g",onclick:async e=>{e.stopPropagation();try{await db.collection("results").doc(r.id).update({note:document.getElementById("n"+r.id).value.trim()});toast("Коментар збережено")}catch(err){toast("Помилка: "+err.message)}}},"Зберегти коментар"),
             h("button",{class:"g",onclick:async e=>{e.stopPropagation();try{await db.collection("grants").doc(r.testId+"_"+nameKey(r.name)).set({at:Date.now()});toast("Учень може пройти тест ще раз із того ж пристрою")}catch(err){toast("Помилка: "+err.message)}}},"Дозволити ще спробу"))));
@@ -319,10 +319,11 @@ async function student(id){
       done&&!isT?h("p",{class:"bad"},"З цього пристрою тест уже проходили. Для нової спроби потрібен дозвіл учителя."):"",
       h("div",{class:"row"},go,done&&!isT?h("button",{class:"g",onclick:e=>{let sv=null;try{sv=JSON.parse(localStorage.getItem("res-"+id))}catch(x){}if(!sv)return toast("Результат не збережено на цьому пристрої");const bx=h("div",{style:"margin-top:12px;width:100%"});e.target.parentNode.after(bx);showRes(bx,sv.name,sv.ans)}},"Подивитися результат"):"")));
   async function showRes(box,name,ans,st){
-    let pk=null;try{pk=await db.collection("pubkeys").doc(id).get()}catch(e){}
+    let pk=null,err=null;try{pk=await db.collection("pubkeys").doc(id).get()}catch(e){err=e}
     if(pk&&pk.exists){const key=pk.data().answers,n=t.questions.length,c=key.filter((x,i)=>ans[i]===x).length;
-      box.replaceChildren(h("h2",{},`Ваш результат: ${c} з ${n} (${Math.round(c/n*100)}%)`),h("p",{},"Оцінка (12): "+Math.max(1,Math.round(c/n*12))),...t.questions.map((q,i)=>{const a=ans[i],ok=a===key[i];return h("div",{class:"ans"},h("span",{class:"pill "+(ok?"g":a===undefined?"y":"r")},ok?"✓":a===undefined?"—":"✗"),h("span",{}," "+(i+1)+". "+q.q),ok?"":h("div",{class:"mu"},"Ваша відповідь: "+(a===undefined?"немає":q.opts[a])+" · Правильно: "+q.opts[key[i]]))}))
-    }else box.replaceChildren(h("p",{},"Вчитель покаже результат після перевірки."),h("button",{class:"g",onclick:()=>showRes(box,name,ans,st)},"Перевірити, чи вже опубліковано"));
+      box.replaceChildren(h("h2",{},`Ваш результат: ${c} з ${n} (${Math.round(c/n*100)}%)`),h("p",{},"Оцінка (12): "+Math.max(1,Math.round(c/n*12))),...t.questions.map((q,i)=>{const a=ans[i],ok=a===key[i];return h("div",{class:"ans"},h("span",{class:"pill "+(ok?"g":a===undefined?"y":"r")},ok?"✓":a===undefined?"—":"✗"),h("span",{}," "+(i+1)+". "),...rich(q.q),ok?"":h("div",{class:"mu"},"Ваша відповідь: "+(a===undefined?"немає":q.opts[a])+" · Правильно: "+q.opts[key[i]]))}))
+    }else{box.replaceChildren(h("p",{},err?"Не вдалося отримати результат ("+(err.code||err.message)+"). Повідомте вчителя.":"Ваші відповіді надіслано. Результат з’явиться тут, щойно вчитель його опублікує, сторінка перевіряє це сама."),h("button",{class:"g",onclick:()=>showRes(box,name,ans,st)},"Перевірити зараз"));
+      if(!err)setTimeout(()=>{if(box.isConnected)showRes(box,name,ans,st)},10000)}
   }
   function run(name){
     const rid=uid()+uid(),t0=Date.now(),ans={},viol=[];let leaves=0,away=false,fin=false,timer,fl;
@@ -344,7 +345,7 @@ async function student(id){
     let ov=null;
     const on=(tg,ev,fn,o)=>{tg.addEventListener(ev,fn,o);offs.push(()=>tg.removeEventListener(ev,fn,o))},offs=[];
     on(document,"visibilitychange",()=>{if(document.hidden)leave("Перемкнув вкладку / згорнув вікно");else away=false});
-    on(window,"blur",()=>setTimeout(()=>{if(document.hidden||(!touch&&!document.hasFocus()))leave("Вікно втратило фокус (інша програма або вкладка)")},1200));on(window,"focus",()=>{away=false});
+    on(window,"blur",()=>setTimeout(()=>{if(document.hidden||(!touch&&!document.hasFocus()))leave("Вікно втратило фокус (інша програма або вкладка)");else if(document.activeElement&&document.activeElement.tagName==="IFRAME")foreign("фокус перейшов у сторонній фрейм")},1200));on(window,"focus",()=>{away=false});
     const W0=innerWidth;on(window,"resize",()=>{if(!touch&&innerWidth<W0*.8)log("Зменшив вікно (можливо, розділений екран)")});
     on(document,"copy",e=>{e.preventDefault();lite("Спроба копіювання")});on(document,"cut",e=>{e.preventDefault();lite("Спроба вирізання")});
     on(document,"paste",e=>{e.preventDefault();lite("Спроба вставки")});on(document,"contextmenu",e=>{e.preventDefault();lite("Права кнопка миші")});
@@ -353,6 +354,11 @@ async function student(id){
       const lab="Клавіші: "+(c?"Ctrl+":"")+(e.shiftKey?"Shift+":"")+e.key;
       if(c&&!e.shiftKey&&["c","v","x","a","f"].includes(k)){e.preventDefault();lite(lab)}
       else if(k==="printscreen"||k==="f12"||(c&&["p","s","u"].includes(k))||(c&&e.shiftKey&&["i","j","c","s"].includes(k))){e.preventDefault();log(lab)}});
+    const own=n=>n&&n.nodeType===1&&n.closest&&n.closest("#app,.ov,.toast"),seen=new Set();
+    const foreign=d=>{if(fin||seen.has(d)||seen.size>=6)return;seen.add(d);log("Виявлено накладання стороннього елемента (ймовірно, розширення браузера): "+d)};
+    const mo=new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1||own(n)||["SCRIPT","STYLE","LINK","META"].includes(n.tagName))continue;foreign("додано <"+n.tagName.toLowerCase()+(n.id?" id="+n.id:"")+">")}});
+    mo.observe(document.documentElement,{childList:true,subtree:true});
+    const hit=setInterval(()=>{if(fin)return;for(const [x,y] of [[.5,.5],[.25,.3],[.75,.3],[.5,.8]]){const e=document.elementFromPoint(innerWidth*x,innerHeight*y);if(e&&e!==document.body&&e!==document.documentElement&&!own(e)){foreign("щось перекриває екран: <"+e.tagName.toLowerCase()+">");break}}},2000);
     let wl=null;const getWL=async()=>{try{if(navigator.wakeLock&&!fin)wl=await navigator.wakeLock.request("screen")}catch(e){}};getWL();on(document,"visibilitychange",()=>{if(!document.hidden)getWL()});
     const fsOk=!!document.documentElement.requestFullscreen;
     const needFS=()=>{if(ov||fin)return;ov=h("div",{class:"ov"},h("h2",{},"Поверніться в повноекранний режим"),h("p",{},"Вихід зафіксовано."),h("button",{onclick:()=>{document.documentElement.requestFullscreen().catch(()=>{});}},"Продовжити"));document.body.append(ov)};
@@ -377,7 +383,7 @@ async function student(id){
     function tick(){if(!t.min){tm.textContent="";return}const left=t0+t.min*60000-Date.now();if(left<=0)return finish("time");tm.textContent=`Залишилось: ${Math.floor(left/60000)}:${String(Math.floor(left/1000)%60).padStart(2,"0")}`;tm.className=left<=60000?"tm r":left<=300000?"tm y":"tm";if(left<=300000&&!w5){w5=true;toast("⏱ Залишилось 5 хвилин")}if(left<=60000&&!w1){w1=true;toast("⏱ Залишилась 1 хвилина")}}
     tick();timer=setInterval(tick,1000);
     async function finish(st){
-      if(fin)return;fin=true;clearInterval(timer);clearInterval(hb);clearInterval(poll);offs.forEach(f=>f());ov&&ov.remove();
+      if(fin)return;fin=true;clearInterval(timer);clearInterval(hb);clearInterval(poll);clearInterval(hit);mo.disconnect();offs.forEach(f=>f());ov&&ov.remove();
       try{wl&&wl.release()}catch(e){}
       if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
       try{localStorage.setItem("done-"+id,String(Date.now()))}catch(e){}
