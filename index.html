@@ -358,6 +358,8 @@ async function student(id){
     const foreign=d=>{if(fin||seen.has(d)||seen.size>=6)return;seen.add(d);log("Виявлено накладання стороннього елемента (ймовірно, розширення браузера): "+d)};
     const mo=new MutationObserver(ms=>{for(const m of ms)for(const n of m.addedNodes){if(n.nodeType!==1||own(n)||["SCRIPT","STYLE","LINK","META"].includes(n.tagName))continue;foreign("додано <"+n.tagName.toLowerCase()+(n.id?" id="+n.id:"")+">")}});
     mo.observe(document.documentElement,{childList:true,subtree:true});
+    let po=null;const okH=/(^|\.)(gstatic\.com|firebaseio\.com|firebaseapp\.com)$/,okL=["firestore.googleapis.com","firebaseinstallations.googleapis.com","identitytoolkit.googleapis.com","securetoken.googleapis.com","firebase.googleapis.com","cdn.jsdelivr.net","cdnjs.cloudflare.com"],AI=/gemini|generativelanguage|openai|chatgpt|anthropic|claude|perplexity|deepseek|copilot|bard|lens|mistral|groq/i;
+    try{po=new PerformanceObserver(l=>{for(const e of l.getEntries()){let x="";try{x=new URL(e.name).host}catch(_){}if(!x||x===location.host||okH.test(x)||okL.includes(x)||seen.has("net"+x))continue;seen.add("net"+x);if(AI.test(x))log("Запит до ШІ-сервісу з цієї сторінки: "+x);else lite("Запит до стороннього сервера: "+x)}});po.observe({type:"resource"})}catch(_){}
     const hit=setInterval(()=>{if(fin)return;for(const [x,y] of [[.5,.5],[.25,.3],[.75,.3],[.5,.8]]){const e=document.elementFromPoint(innerWidth*x,innerHeight*y);if(e&&e!==document.body&&e!==document.documentElement&&!own(e)){foreign("щось перекриває екран: <"+e.tagName.toLowerCase()+">");break}}},2000);
     let wl=null;const getWL=async()=>{try{if(navigator.wakeLock&&!fin)wl=await navigator.wakeLock.request("screen")}catch(e){}};getWL();on(document,"visibilitychange",()=>{if(!document.hidden)getWL()});
     const fsOk=!!document.documentElement.requestFullscreen;
@@ -383,7 +385,7 @@ async function student(id){
     function tick(){if(!t.min){tm.textContent="";return}const left=t0+t.min*60000-Date.now();if(left<=0)return finish("time");tm.textContent=`Залишилось: ${Math.floor(left/60000)}:${String(Math.floor(left/1000)%60).padStart(2,"0")}`;tm.className=left<=60000?"tm r":left<=300000?"tm y":"tm";if(left<=300000&&!w5){w5=true;toast("⏱ Залишилось 5 хвилин")}if(left<=60000&&!w1){w1=true;toast("⏱ Залишилась 1 хвилина")}}
     tick();timer=setInterval(tick,1000);
     async function finish(st){
-      if(fin)return;fin=true;clearInterval(timer);clearInterval(hb);clearInterval(poll);clearInterval(hit);mo.disconnect();offs.forEach(f=>f());ov&&ov.remove();
+      if(fin)return;fin=true;clearInterval(timer);clearInterval(hb);clearInterval(poll);clearInterval(hit);mo.disconnect();try{po&&po.disconnect()}catch(_){}offs.forEach(f=>f());ov&&ov.remove();
       try{wl&&wl.release()}catch(e){}
       if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});
       try{localStorage.setItem("done-"+id,String(Date.now()))}catch(e){}
